@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COVID-19 Analytics Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>"/>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🦠</div>
+    <div>
+      <div class="logo-text">COVID-19 ANALYTICS</div>
+      <span class="logo-sub">Global Intelligence Dashboard</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="last-updated">Data: Jan 2020 – Jun 2023 &nbsp;|&nbsp; WHO/JHU</span>
+    <div class="live-badge"><div class="live-dot"></div> DASHBOARD</div>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav>
+  <button class="nav-tab active" data-tab="overview">📊 Overview</button>
+  <button class="nav-tab" data-tab="countries">🌍 Countries</button>
+  <button class="nav-tab" data-tab="vaccination">💉 Vaccination</button>
+  <button class="nav-tab" data-tab="analytics">🔬 Deep Analytics</button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- ── OVERVIEW PANEL ── -->
+  <div id="panel-overview" class="panel active">
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Total Cases</div>
+        <div class="kpi-value" id="kpi-cases">—</div>
+        <div class="kpi-sub">Worldwide confirmed</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Total Deaths</div>
+        <div class="kpi-value" id="kpi-deaths">—</div>
+        <div class="kpi-sub">Global fatalities</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Recovered</div>
+        <div class="kpi-value" id="kpi-recov">—</div>
+        <div class="kpi-sub">Successfully recovered</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Active Cases</div>
+        <div class="kpi-value" id="kpi-active">—</div>
+        <div class="kpi-sub">Currently infected</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label">Vaccinated</div>
+        <div class="kpi-value" id="kpi-vacc">—</div>
+        <div class="kpi-sub">Global coverage rate</div>
+      </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="chart-row single">
+      <div class="chart-card">
+        <div class="chart-card-title">Monthly Global Trend</div>
+        <div class="chart-card-subtitle">New cases, deaths, and recoveries — Jan 2021 to Jun 2022</div>
+        <canvas id="trend-chart" height="90"></canvas>
+      </div>
+    </div>
+
+    <!-- Donut + CFR -->
+    <div class="chart-row col2">
+      <div class="chart-card">
+        <div class="chart-card-title">Case Fatality Rate by Country</div>
+        <div class="chart-card-subtitle">Top 10 countries by total cases — deaths per 100 cases</div>
+        <canvas id="cfr-chart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Cases by Continent</div>
+        <div class="chart-card-subtitle">Proportional distribution of global confirmed cases</div>
+        <canvas id="continent-chart" height="200"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── COUNTRIES PANEL ── -->
+  <div id="panel-countries" class="panel">
+
+    <div class="filter-bar">
+      <span class="filter-label">FILTER BY:</span>
+      <button class="filter-btn active" data-continent="all">🌐 All</button>
+      <button class="filter-btn" data-continent="Asia">🌏 Asia</button>
+      <button class="filter-btn" data-continent="Europe">🌍 Europe</button>
+      <button class="filter-btn" data-continent="Americas">🌎 Americas</button>
+      <button class="filter-btn" data-continent="Oceania">🏝 Oceania</button>
+      <button class="filter-btn" data-continent="Africa">🌍 Africa</button>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title">Country-Level Data</div>
+      <div class="chart-card-subtitle">Click column headers to sort &nbsp;·&nbsp; Bar widths are proportional to max in dataset</div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Country</th>
+              <th>Continent</th>
+              <th data-sort="cases">Total Cases ↕</th>
+              <th data-sort="deaths">Total Deaths ↕</th>
+              <th data-sort="cfr">CFR ↕</th>
+              <th data-sort="vaccinated">Vaccinated ↕</th>
+            </tr>
+          </thead>
+          <tbody id="country-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VACCINATION PANEL ── -->
+  <div id="panel-vaccination" class="panel">
+
+    <div class="chart-row single">
+      <div class="chart-card">
+        <div class="chart-card-title">Vaccination Rates by Country</div>
+        <div class="chart-card-subtitle">% of population fully vaccinated — green ≥85% · blue ≥70% · yellow ≥50% · red &lt;50%</div>
+        <canvas id="vacc-chart" height="80"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-row col2">
+      <div class="chart-card">
+        <div class="chart-card-title">Vaccination by Continent</div>
+        <div class="chart-card-subtitle">Population coverage percentage per continent</div>
+        <div class="progress-list" id="continent-progress" style="margin-top:8px"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Key Insights</div>
+        <div class="chart-card-subtitle">Vaccination campaign analysis</div>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px">
+          <div style="background:var(--surface2);border-radius:12px;padding:16px;border-left:3px solid var(--accent4)">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px">Highest Vaccinated</div>
+            <div style="font-size:18px;font-weight:700;color:var(--accent4)">Argentina 92.1%</div>
+            <div style="font-size:12px;color:var(--text-muted)">Led by strong public health policy</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:12px;padding:16px;border-left:3px solid var(--accent2)">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px">Lowest in Dataset</div>
+            <div style="font-size:18px;font-weight:700;color:var(--accent2)">Russia 52.2%</div>
+            <div style="font-size:12px;color:var(--text-muted)">Vaccine hesitancy challenges</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:12px;padding:16px;border-left:3px solid var(--warn)">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px">Africa Coverage</div>
+            <div style="font-size:18px;font-weight:700;color:var(--warn)">Only 24%</div>
+            <div style="font-size:12px;color:var(--text-muted)">Supply chain & equity gap</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── ANALYTICS PANEL ── -->
+  <div id="panel-analytics" class="panel">
+
+    <div class="chart-row col2">
+      <div class="chart-card">
+        <div class="chart-card-title">Age Group Analysis</div>
+        <div class="chart-card-subtitle">Case share vs death share by age group — reveals mortality risk</div>
+        <canvas id="age-chart" height="180"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Hospitalization by Age</div>
+        <div class="chart-card-subtitle">Hospital admission rates per age group (radar view)</div>
+        <canvas id="hosp-chart" height="180"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:20px">
+      <div class="chart-card-title">Variant Timeline</div>
+      <div class="chart-card-subtitle">Key SARS-CoV-2 variants — severity vs transmissibility (scale: 1–10)</div>
+      <div class="variant-grid" id="variant-grid" style="margin-top:16px"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title">Key Findings</div>
+      <div class="chart-card-subtitle">Data-driven observations from the COVID-19 pandemic</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:12px">
+        <div style="background:var(--surface2);border-radius:12px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">👴</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Age is the #1 Risk Factor</div>
+          <div style="font-size:13px;color:var(--text-muted)">Adults 75+ account for 62.6% of all deaths despite being only 10% of cases.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">💉</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Vaccination Inequality</div>
+          <div style="font-size:13px;color:var(--text-muted)">Africa at 24% coverage vs Oceania at 83% — a 59-point global equity gap.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">🧬</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Omicron: High Spread, Low Death</div>
+          <div style="font-size:13px;color:var(--text-muted)">Omicron had maximum transmissibility (10/10) but significantly lower severity (4/10).</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:12px;padding:18px">
+          <div style="font-size:22px;margin-bottom:8px">🌍</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">Europe Bore the Most Deaths</div>
+          <div style="font-size:13px;color:var(--text-muted)">Europe reported 2.1M deaths — the highest continent-level toll in the pandemic.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  Built with <a href="#">Chart.js</a> &amp; vanilla JS &nbsp;·&nbsp;
+  Data sources: <a href="https://www.who.int" target="_blank">WHO</a>,
+  <a href="https://coronavirus.jhu.edu" target="_blank">Johns Hopkins University</a>,
+  <a href="https://ourworldindata.org" target="_blank">Our World in Data</a> &nbsp;·&nbsp;
+  Portfolio project by <strong style="color:var(--accent)">Rudresh</strong>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="data/covid_data.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
